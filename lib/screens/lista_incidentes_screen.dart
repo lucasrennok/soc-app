@@ -110,9 +110,22 @@ class _ListaIncidentesScreenState extends State<ListaIncidentesScreen> {
     await FirebaseAuth.instance.signOut();
   }
 
+  void avisarFalha(String mensagem) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(mensagem)));
+  }
+
   Future<void> carregarExemplos() async {
-    for (final exemplo in exemplos) {
-      await colecao.doc(exemplo.id).set(exemplo.toMap());
+    try {
+      for (final exemplo in exemplos) {
+        await colecao.doc(exemplo.id).set(exemplo.toMap());
+      }
+    } catch (e) {
+      avisarFalha('Não foi possível carregar os exemplos.');
     }
   }
 
@@ -135,7 +148,11 @@ class _ListaIncidentesScreenState extends State<ListaIncidentesScreen> {
       ),
     );
     if (novo != null) {
-      await colecao.doc(novo.id).set(novo.toMap());
+      try {
+        await colecao.doc(novo.id).set(novo.toMap());
+      } catch (e) {
+        avisarFalha('Não foi possível criar o incidente.');
+      }
     }
   }
 
@@ -151,7 +168,11 @@ class _ListaIncidentesScreenState extends State<ListaIncidentesScreen> {
       ),
     );
     if (novoStatus != null) {
-      await colecao.doc(incidente.id).update({'status': novoStatus.name});
+      try {
+        await colecao.doc(incidente.id).update({'status': novoStatus.name});
+      } catch (e) {
+        avisarFalha('Não foi possível mudar o status.');
+      }
     }
   }
 

@@ -40,10 +40,21 @@ class _DetalheIncidenteScreenState extends State<DetalheIncidenteScreen> {
   }
 
   Future<void> excluir() async {
-    await FirebaseFirestore.instance
-        .collection('incidentes')
-        .doc(widget.incidente.id)
-        .delete();
+    try {
+      await FirebaseFirestore.instance
+          .collection('incidentes')
+          .doc(widget.incidente.id)
+          .delete();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível excluir o incidente.'),
+          ),
+        );
+      }
+      return;
+    }
     if (mounted) {
       Navigator.pop(context);
     }
