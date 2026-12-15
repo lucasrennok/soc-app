@@ -6,6 +6,8 @@ import 'cadastro_screen.dart';
 String mensagemDeErro(String codigo) {
   switch (codigo) {
     case 'invalid-credential':
+    case 'user-not-found':
+    case 'wrong-password':
       return 'E-mail ou senha incorretos.';
     case 'invalid-email':
       return 'E-mail em formato inválido.';
@@ -51,13 +53,17 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _senhaController.text,
       );
     } on FirebaseAuthException catch (e) {
-      setState(() {
-        erro = mensagemDeErro(e.code);
-      });
+      if (mounted) {
+        setState(() {
+          erro = mensagemDeErro(e.code);
+        });
+      }
     } finally {
-      setState(() {
-        carregando = false;
-      });
+      if (mounted) {
+        setState(() {
+          carregando = false;
+        });
+      }
     }
   }
 
