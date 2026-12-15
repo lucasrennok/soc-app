@@ -31,7 +31,7 @@ Future<void> main() async {
           if (usuario == null) {
             return const LoginScreen();
           }
-          return PapelGate(uid: usuario.uid);
+          return PapelGate(key: ValueKey(usuario.uid), uid: usuario.uid);
         },
       ),
     ),
