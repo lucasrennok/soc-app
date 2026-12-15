@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'lista_incidentes_screen.dart';
 
+const papeisValidos = ['analista', 'operador', 'admin'];
+
 class PapelGate extends StatefulWidget {
   final String uid;
 
@@ -30,6 +32,11 @@ class _PapelGateState extends State<PapelGate> {
     return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       future: leitura,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const ContaSemPapelScreen(
+            mensagem: 'Não foi possível carregar seu perfil. Tente novamente.',
+          );
+        }
         if (!snapshot.hasData) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
@@ -39,7 +46,10 @@ class _PapelGateState extends State<PapelGate> {
         if (!perfil.exists) {
           return const ContaSemPapelScreen();
         }
-        final papel = perfil['papel'];
+        final papel = perfil.data()?['papel'];
+        if (papel is! String || !papeisValidos.contains(papel)) {
+          return const ContaSemPapelScreen();
+        }
         return ListaIncidentesScreen(papel: papel);
       },
     );
@@ -47,7 +57,12 @@ class _PapelGateState extends State<PapelGate> {
 }
 
 class ContaSemPapelScreen extends StatelessWidget {
-  const ContaSemPapelScreen({super.key});
+  final String mensagem;
+
+  const ContaSemPapelScreen({
+    super.key,
+    this.mensagem = 'Conta sem papel. Peça acesso a um administrador.',
+  });
 
   Future<void> sair() async {
     await FirebaseAuth.instance.signOut();
@@ -61,7 +76,7 @@ class ContaSemPapelScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Conta sem papel. Peça acesso a um administrador.'),
+            Text(mensagem, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             ElevatedButton(onPressed: sair, child: const Text('Sair')),
           ],
