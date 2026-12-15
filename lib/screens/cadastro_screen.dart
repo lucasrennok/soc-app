@@ -52,13 +52,17 @@ class _CadastroScreenState extends State<CadastroScreen> {
         Navigator.pop(context);
       }
     } on FirebaseAuthException catch (e) {
-      setState(() {
-        erro = mensagemDeErroCadastro(e.code);
-      });
+      if (mounted) {
+        setState(() {
+          erro = mensagemDeErroCadastro(e.code);
+        });
+      }
     } finally {
-      setState(() {
-        carregando = false;
-      });
+      if (mounted) {
+        setState(() {
+          carregando = false;
+        });
+      }
     }
   }
 
